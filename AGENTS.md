@@ -37,6 +37,18 @@ Warnings are fatal. Do not suppress a warning to make a build pass.
 
 Do not treat any failure as pre-existing or unrelated without explicit confirmation from the engineer.
 
+## GitHub Actions workflows
+
+When you add or change a workflow or a composite action:
+
+- Pin every `uses:` ref to a full 40-character commit SHA, with the full version as a comment: `actions/checkout@<sha> # v4.4.0`. Not `@v4`, and not `# v4`. The org will block actions that are not pinned.
+- This applies to every owner, also `actions/*`, `github/*` and `camunda/*`. Only local actions (`./...`) and reusable workflows are exempt.
+- Pin to the commit that the tag points to now: `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Do not change the version.
+- Prefer signed commits (`.commit.verification.verified`). If the commit is not signed, tell the engineer.
+- Do not add an action that has no version tag (for example `@main`). Ask the engineer first.
+- Make sure a bot keeps the pins current: the Renovate config extends `helpers:pinGitHubActionDigests`, or a shared preset that includes it.
+- Run `actionlint` on changed workflows. If `zizmor` is available, run it too.
+
 ## Defect Discipline
 
 When a bug is found, ask yourself "what surface permitted this?" before writing the fix.
